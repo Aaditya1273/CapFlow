@@ -21,5 +21,12 @@ against: if the code and the spec disagree, one of them is wrong.
 
 ## Documents
 
+- [`PROTOCOL.md`](PROTOCOL.md): the CapFlow protocol (roles, state, actions,
+  invariants).
+- [`THREAT_MODEL.md`](THREAT_MODEL.md): threats, defenses, and the test that
+  covers each one.
+- [`LIBRARY_NOTES.md`](LIBRARY_NOTES.md): what CapFlow uses from
+  ContractsLibrary, at which level, and why.
 - [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project. Replace it with your own protocol's spec.
+  generated project (removed together with its validator once CapFlow's
+  validators replace it).

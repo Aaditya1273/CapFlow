@@ -1,0 +1,73 @@
+# DevEx notes
+
+A running log of what we tried with `cardano-init`, ContractsLibrary and the
+surrounding tools, what broke, and how we worked around it. Times are UTC.
+Environment: Arch Linux (kernel 7.3), Node 26.13.1, npm 10.9.8,
+cardano-init 0.6.1, Aiken v1.1.24, just 1.59.0, Yaci DevKit 0.12.
+
+## 2026-12-10
+
+**18:10 — installer leaves the binary off PATH.** The official installer
+puts `cardano-init` in `~/.cargo/bin` and prints `source $HOME/.cargo/env`.
+Fine on machines with Rust installed; on a machine without Rust the hint is
+easy to miss and the next command (`cardano-init doctor`) fails with
+`command not found`. Suggestion: print the exact `export PATH=…` line last,
+or offer to append it to the shell profile.
+
+**18:12 — `doctor` outside a project only checks `just`.** With no project
+in the directory, `cardano-init doctor` reported `just` missing and nothing
+else. After scaffolding with `--on-chain aiken --devnet yaci`, the scaffold
+output listed `aiken` and `yaci-devkit` as missing too. Suggestion: accept the
+same role flags on `doctor` (`cardano-init doctor --on-chain aiken …`) so the
+toolchain can be prepared before the first scaffold.
+
+**18:15 — scaffold output is clean and green.** `cardano-init --name capflow
+--on-chain aiken --off-chain meshjs --devnet yaci` produced 29 files and one
+commit. After installing `just` (`cargo install just`) and Aiken
+(`npm i -g @aiken-lang/aikup && aikup install v1.1.24`), `just build` and
+`just test` passed first time (5 Aiken checks, 2 unit tests; devnet tests
+skipped without Yaci). The committed root `.env` contains no secrets; the
+mnemonic file `off-chain/.env` is git-ignored. Good defaults.
+
+**18:24 — `yaci-devkit --version` starts a devnet.** There is no version
+flag: the wrapper launched `yaci-cli` (PID printed) and wrote `logs/` and
+`yaci-cli.history` into the current directory. We killed it by PID.
+Repro: `npm i -g @bloxbean/yaci-devkit@0.12 && yaci-devkit --version`.
+
+**18:27 — devnet test leaves untracked files.** After `just test` with Yaci
+installed, `devnet/.yaci-devnet.log`, `devnet/logs/` and
+`devnet/yaci-cli.history` appear and the generated `.gitignore` does not cover
+them. We committed them by accident with `git add -A` and removed them in the
+next commit (history is append-only in this repo). Suggestion: add these three
+patterns to the generated `.gitignore`.
+
+**18:28 — full stock e2e on Yaci: green.** With Yaci DevKit 0.12 installed,
+`just test` started an ephemeral devnet, minted and redeemed a gift card, and
+tore the devnet down (about 75 s end to end).
+
+**18:30 — adding ContractsLibrary was easy.** One `[[dependencies]]` block in
+`on-chain/aiken.toml` (`input-output-hk/contracts-library-aiken`, `v0.2.0`) and
+`npm i @contracts-library/meshjs@0.2.0 @meshsdk/core-cst@2.0.1`. Both compiled
+on the first try. The npm package's `next` and `latest` tags both point to
+0.2.0, so `@next` and a pinned version are the same today.
+
+**18:35 — reading the library before designing.** Two findings changed our
+design (details in `spec/LIBRARY_NOTES.md`):
+
+1. v0.2.0 already ships recipient lists, asset lists, lovelace limits, a
+   spending window and a fee cap as delegated spender scripts. Our plan
+   assumed none existed; we now reuse four of them and write only what is
+   missing (an asset-denominated cap, amount-based co-signing, a freeze
+   switch, a refill gate).
+2. The wallet's M-of-N floor needs at least one member signature on every
+   `Spend`, so the agent key has to be the member. A doc note in the smart
+   wallet spec on "agent-style" wallets (member = bot key, admin = human)
+   would have saved us a design detour.
+
+**18:40 — tx size vs. composition.** `smart_wallet` compiles to 5.8 KB and each
+spender script to 2.0–2.5 KB, so a wallet with five spenders cannot spend with
+inline scripts under the 16 KB limit. The library's MeshJS builders attach
+scripts inline (`spend.plutus({ script })`); reference scripts work through
+Mesh's `PlutusScriptInput`, but the library has no helper for publishing
+reference scripts or examples using them. Suggestion: a
+`publishReferenceScripts` helper and one e2e test with reference scripts.
