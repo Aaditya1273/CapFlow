@@ -63,6 +63,13 @@ weather: _install-agent
 demo-agent: _install-agent
     cd mcp && npx tsx src/demo-agent.ts
 
+# --- Frontend ---
+# Owner dashboard on http://localhost:3000 (preprod via BLOCKFROST_PROJECT_ID, or the devnet when INDEXER_URL is set).
+frontend:
+    @just -f off-chain/Justfile build
+    @cd frontend && if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+    cd frontend && npx next dev -p 3000
+
 # --- Aggregate tasks ---
 build: build-on-chain build-off-chain
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'

@@ -34,3 +34,7 @@ yaci-cli.history
 
 # Throwaway devnet deployments (preprod ones are committed)
 deployments/devnet.json
+
+# Next.js build output
+.next/
+*.tsbuildinfo
