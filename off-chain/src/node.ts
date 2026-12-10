@@ -26,8 +26,8 @@ import { config as loadDotenv } from "dotenv";
 export type Network = "preview" | "preprod" | "mainnet";
 export type ChainProvider = BlockfrostProvider | KoiosProvider | YaciProvider;
 
-/** Load ../.env (shared seam) then local overrides, never replacing set vars. */
-export function loadEnvFiles(files = ["../.env", ".env.local", ".env"]): void {
+/** Load ../.env.local (secrets), ../.env (shared seam), then local files; never replaces set vars. */
+export function loadEnvFiles(files = ["../.env.local", "../.env", ".env.local", ".env"]): void {
   for (const path of files) if (existsSync(path)) loadDotenv({ path, override: false });
 }
 

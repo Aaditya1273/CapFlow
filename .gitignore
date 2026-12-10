@@ -31,3 +31,6 @@ vendor/
 .yaci-devnet.log
 logs/
 yaci-cli.history
+
+# Throwaway devnet deployments (preprod ones are committed)
+deployments/devnet.json

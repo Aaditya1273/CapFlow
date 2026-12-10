@@ -33,6 +33,18 @@ test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
+# --- Deployment ---
+# Generate owner / agent / payee keys into the gitignored .env.local (prints addresses only).
+keys:
+    @just -f off-chain/Justfile _install
+    cd off-chain && npx tsx scripts/keys.ts
+
+# Deploy a demo wallet on preprod and run its happy path once (resumable).
+# Needs BLOCKFROST_PROJECT_ID (or KOIOS_URL) in .env.local and funded owner/agent keys.
+deploy-preprod: build-on-chain
+    @just -f off-chain/Justfile build
+    cd off-chain && INDEXER_URL= CARDANO_NETWORK=preprod npx tsx scripts/deploy.ts
+
 # --- Aggregate tasks ---
 build: build-on-chain build-off-chain
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'
