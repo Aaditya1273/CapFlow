@@ -27,6 +27,3 @@ against: if the code and the spec disagree, one of them is wrong.
   covers each one.
 - [`LIBRARY_NOTES.md`](LIBRARY_NOTES.md): what CapFlow uses from
   ContractsLibrary, at which level, and why.
-- [`giftcard.md`](giftcard.md): the gift-card example protocol shipped with the
-  generated project (removed together with its validator once CapFlow's
-  validators replace it).
