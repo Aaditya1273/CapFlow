@@ -114,8 +114,19 @@ async function step(
   return tx.txHash;
 }
 
-if (provider instanceof YaciProvider) {
-  for (const a of [ownerAddr, ownerAddr, ownerAddr, agentAddr]) await provider.addressTopup(a, "5000");
+if (provider instanceof YaciProvider && !state.txs.split) {
+  // The devnet faucet intermittently answers 500 "Topup failed"; retry.
+  for (const a of [ownerAddr, ownerAddr, ownerAddr]) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await provider.addressTopup(a, "5000");
+        break;
+      } catch (err) {
+        if (attempt >= 6) throw err;
+        await sleep(2000 * attempt);
+      }
+    }
+  }
   await sleep(5000);
 }
 
@@ -157,7 +168,7 @@ if (!state.config) {
     walletSeed: plain[1].input,
     applyDelayMs: 10 * 60_000,
     stablecoin: { policy: usd.policy, name: usd.name },
-    budget: { windowMs: 3_600_000, cap: 20 * UNITS },
+    budget: { windowMs: 3_600_000, cap: 10 * UNITS },
     escalation: { threshold: 5 * UNITS, owners: [keyHash(ownerAddr)] },
     payees: [payeeAddr],
     ada: { intervalMs: 86_400_000, maxSpend: 40_000_000 },

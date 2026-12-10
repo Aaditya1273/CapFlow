@@ -1,0 +1,29 @@
+{
+  "name": "capflow-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP server that lets an AI agent pay from a CapFlow wallet, including x402 endpoints",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "demo": "tsx src/demo-agent.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capflow/sdk": "file:../off-chain",
+    "@meshsdk/core": "2.0.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@x402/cardano": "2.33.0",
+    "@x402/core": "2.33.0",
+    "@x402/fetch": "2.33.0",
+    "dotenv": "^16.4.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}

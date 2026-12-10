@@ -45,6 +45,24 @@ deploy-preprod: build-on-chain
     @just -f off-chain/Justfile build
     cd off-chain && INDEXER_URL= CARDANO_NETWORK=preprod npx tsx scripts/deploy.ts
 
+# --- Agent side (MCP server, demo x402 endpoint, scripted demo) ---
+_install-agent:
+    @just -f off-chain/Justfile build
+    @cd mcp && if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+    @cd demo/x402-weather && if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+# Start the CapFlow MCP server on stdio (needs AGENT_MNEMONIC and a deployment).
+mcp: _install-agent
+    @cd mcp && npx tsx src/server.ts
+
+# Start the demo x402 weather API on :4021.
+weather: _install-agent
+    cd demo/x402-weather && npx tsx src/server.ts
+
+# The pitch sequence, unattended: prints ALLOW/DENY per step, exits non-zero on a mismatch.
+demo-agent: _install-agent
+    cd mcp && npx tsx src/demo-agent.ts
+
 # --- Aggregate tasks ---
 build: build-on-chain build-off-chain
     @echo '{{BOLD + GREEN}}✓ Build complete{{NORMAL}}'

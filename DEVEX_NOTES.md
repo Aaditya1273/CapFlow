@@ -144,3 +144,44 @@ investigation.
 
 **20:50 — Phase 3 gate: `just test` green on a clean ephemeral devnet** (41
 Aiken tests, 16 policy-mirror unit tests, 14 e2e steps; ~4 minutes).
+
+**21:05 — x402 on Cardano with a script wallet as the payer.** `@x402/cardano`
+2.33.0 lets the payer plug in its own `ClientCardanoSigner`, which is exactly
+what a smart-wallet payer needs: our signer builds a CapFlow wallet spend,
+signs it with the agent key and hands it over unbroadcast. What we hit:
+
+1. **The facilitator refuses script-funded and withdrawal-carrying
+   transactions by default.** Phase-1 checks reject any transaction with
+   withdrawals or script-controlled inputs unless the signer supplies
+   `validatePhase1Transaction`. Every smart-wallet payment has both. We run a
+   local facilitator whose hook does a Plutus dry-run (the reference signer's
+   `evaluateTransaction`) plus structural checks (zero-amount withdrawals
+   only; no mint, certificates or governance actions). That is not a full
+   ledger phase-1 validator, so a public facilitator would need something
+   better (e.g. a node-backed validator) to accept smart-wallet payers.
+2. **Slots on a devnet.** The reference facilitator signer computes the
+   current slot from the wall clock and preprod's genesis, so every devnet
+   transaction looked expired (`invalid_exact_cardano_payload_ttl_expired`).
+   We override `getCurrentSlot` with the devnet's own genesis.
+3. **UTxO lookups against Yaci Store.** The reference signer's Blockfrost
+   client (Evolution SDK) fails `getUtxosByOutRef` against Yaci Store's
+   Blockfrost-compatible API; we read the UTxO from Yaci directly on a devnet.
+4. **Custom stablecoin and the client's spend controls.** `x402Client` only
+   allows its default assets (USDM etc.) unless `setSpendControls({
+   allowedAssets })` lists others; our test token needed that.
+5. **Our own bug, worth a doc line in Mesh:** we first sent `BuiltTx.tx`,
+   which is the *unsigned* body; the node answered
+   `MissingVKeyWitnessesUTXOW` at settlement. The signed bytes are
+   `BuiltTx.signedTx`. A name like `unsignedTx` would make the difference
+   obvious.
+
+Once these were handled, the full round trip works on a devnet: 402 → CapFlow
+signer → facilitator verify (incl. script dry-run) → handler → settle →
+confirmed, with the smart-wallet script address reported as the payer.
+
+**21:15 — `just demo-agent` green on a devnet.** The scripted agent talks to
+the CapFlow MCP server over stdio and prints one ALLOW/DENY line per step:
+x402 purchase allowed; prompt-injected transfer denied (recipient list), and
+the same transfer forced past the MCP server's own check is refused by the
+on-chain script; escalation denied; budget denied; owner refills, freezes
+(payment denied), unfreezes.

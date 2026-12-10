@@ -1,0 +1,26 @@
+{
+  "name": "capflow-demo-x402-weather",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A tiny x402-paid weather API on Cardano, used by the CapFlow demo",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@x402/cardano": "2.33.0",
+    "@x402/core": "2.33.0",
+    "@x402/express": "2.33.0",
+    "dotenv": "^16.4.0",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  }
+}
