@@ -10,7 +10,8 @@
  * Network: INDEXER_URL set → the local devnet ("devnet"), otherwise
  * CARDANO_NETWORK (default preprod) through BLOCKFROST_PROJECT_ID or KOIOS_URL.
  * Keys: OWNER_MNEMONIC, AGENT_MNEMONIC, PAYEE_MNEMONIC in ../.env.local
- * (`just keys` creates them).
+ * (`just keys` creates them). Only the owner needs tADA (about 400): the script
+ * funds the agent's collateral itself.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -131,10 +132,23 @@ await step("stablecoin", async () => ({
   ),
 }));
 
-// 2. Configuration: two owner UTxOs without tokens become the one-shot seeds.
+// 2. Two ADA-only owner UTxOs for the one-shot seeds, and collateral for the
+// agent, so only the owner address needs funding from the faucet.
+await step("split", async () => ({
+  tx: await builder.build(
+    [
+      output({ address: ownerAddr, value: { lovelace: 20_000_000n } }),
+      output({ address: ownerAddr, value: { lovelace: 20_000_000n } }),
+      output({ address: agentAddr, value: { lovelace: 20_000_000n } }),
+    ],
+    { payer: ownerAddr },
+  ),
+}));
+
+// Configuration: two owner UTxOs without tokens become the one-shot seeds.
 if (!state.config) {
   const plain = (await provider.fetchAddressUTxOs(ownerAddr)).filter((u) => u.output.amount.length === 1);
-  if (plain.length < 2) throw new Error("owner needs two ADA-only UTxOs (send it two separate tADA payments)");
+  if (plain.length < 2) throw new Error("owner needs two ADA-only UTxOs");
   const config: CapflowConfig = {
     networkId: 0,
     owner: keyHash(ownerAddr),
