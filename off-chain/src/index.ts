@@ -1,9 +1,8 @@
-// Library entry point. Re-exports the framework-agnostic core so the package
-// can be imported from a backend or a frontend:
-//
-//   import { GiftCardContract, getGiftCardValidators } from "capflow-off-chain";
-//
-// Node-only helpers (reading the blueprint from disk, building a wallet from
-// environment variables) live behind the "capflow-off-chain/node"
-// subpath so they never reach a browser bundle.
-export * from "./contract.js";
+/**
+ * @capflow/sdk — capped, streaming budgets for AI agents on a ContractsLibrary
+ * smart wallet. Browser-safe entry point; Node helpers live in "./node".
+ */
+export * from "./blueprint.js";
+export * from "./capflow.js";
+export * from "./policy.js";
+export * from "./scripts.js";
