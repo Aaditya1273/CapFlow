@@ -92,3 +92,39 @@ stderr is good for scripting.
 `UnregisterCredential.refund` are typed `Never` (with a doc note why), so test
 fixtures must write `deposit: Never`. Surprising at first, documented in the
 source.
+
+**20:05 — Yaci Store returns a wrong `data_hash` for inline datums.** The
+address endpoint (`/addresses/{addr}/utxos`) reports a `data_hash` for UTxOs
+with an inline datum that is not the blake2b-256 of the `inline_datum` bytes
+it returns (`d908…` reported vs `78b0…` computed for our wallet datum); the
+tx endpoint (`/txs/{hash}/utxos`) reports `null`. Mesh 2.0.1 validates the
+pair and throws `its dataHash … is not the hash of its plutusData` when such
+a UTxO is spent. Workaround: drop `dataHash` when `plutusData` is present
+(inline datums need no hash). Repro: create any output with an inline datum
+built by Mesh (indefinite-length CBOR lists), then
+`provider.fetchAddressUTxOs(addr)` and compare `resolveDataHash(plutusData,
+"CBOR")` with `dataHash`. Our guess is the indexer hashes a re-encoded
+(definite-length) form.
+
+**20:07 — library default min-UTxO too low for a vesting lock.** `lockParts`
+defaults to 1.5 ADA on the stream output; with a script-credential datum
+and one native token Mesh needs ~1.68 ADA and refuses to build. Mesh's error
+is clear (`holds 1500000 lovelace, less than the 1680900 it needs`); passing
+`minUtxoLovelace` fixes it. A default computed from the output (Mesh can do
+this when `lovelace` is omitted) would avoid it.
+
+**20:15 — agent payments without a change output.** With the strict
+recipient allow-list, an agent payment cannot have a change output (it would
+pay the agent). Mesh v2's `fee` build option made this clean: build once with
+`fee: 1n` to make the builder evaluate every script and report
+`FEE_TOO_LOW { minFee }`, then build again with that fee, the continuation
+holding exactly `input − payout − fee`. The agent wallet only provides
+collateral. Worth a sentence in the smart-wallet docs.
+
+**20:20 — CapFlow e2e green on Yaci.** 14 steps: wallet creation (settings,
+3 reference-script transactions, mint with 7 script registrations), stream +
+composed refill, payments, eight rejected attacks, window rollover,
+freeze/unfreeze, close. About 150 s, of which 120 s is waiting for the
+1-minute budget window to roll over. Script failures surface from the
+builder as `EVALUATION_FAILED … Reward[i] failed`, which is enough to tell
+which delegated script refused, once you know withdrawals sort by credential.
