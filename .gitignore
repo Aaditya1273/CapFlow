@@ -26,3 +26,8 @@ Thumbs.db
 
 # Reference clones of upstream libraries (read-only, not part of the build)
 vendor/
+
+# Yaci DevKit runtime output (written by devnet test runs)
+.yaci-devnet.log
+logs/
+yaci-cli.history
