@@ -45,6 +45,11 @@ deploy-preprod: build-on-chain
     @just -f off-chain/Justfile build
     cd off-chain && INDEXER_URL= CARDANO_NETWORK=preprod npx tsx scripts/deploy.ts
 
+# Same, on the local devnet whose INDEXER_URL `just -f devnet/Justfile dev` wrote into .env.
+deploy-devnet: build-on-chain
+    @just -f off-chain/Justfile build
+    cd off-chain && npx tsx scripts/deploy.ts
+
 # --- Agent side (MCP server, demo x402 endpoint, scripted demo) ---
 _install-agent:
     @just -f off-chain/Justfile build
