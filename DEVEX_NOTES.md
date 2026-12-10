@@ -71,3 +71,24 @@ scripts inline (`spend.plutus({ script })`); reference scripts work through
 Mesh's `PlutusScriptInput`, but the library has no helper for publishing
 reference scripts or examples using them. Suggestion: a
 `publishReferenceScripts` helper and one e2e test with reference scripts.
+
+**19:20 — Aiken: `Datum` silently upcast to `Data` in a comparison.** In
+`refill_gate` we stored the raw inline datum (`Data`) of each spent stream and
+later tested `list.has(datums, output.datum)`, where `output.datum` is a
+`Datum` (`InlineDatum(raw)`). It type-checked because any value upcasts to
+`Data`, and it was always `False`, so no continuation was ever recognised and
+every partial refill would have failed on-chain. Our positive unit test
+caught it (`refill_claim_to_wallet_ok`). A compiler warning when an equality
+compares `Data` against a value of a concrete type that was upcast would
+catch this class of bug.
+
+**19:25 — Aiken test filter.** `aiken check -m budget` matched nothing
+(warning, 0 tests). The module form `-m "capflow/budget.{..}"` works; tests in
+`budget.test.ak` belong to module `capflow/budget.test` but are matched by the
+`capflow/budget` pattern. The JSON output on stdout plus a human summary on
+stderr is good for scripting.
+
+**19:26 — stdlib v4 certificates.** `RegisterCredential.deposit` and
+`UnregisterCredential.refund` are typed `Never` (with a doc note why), so test
+fixtures must write `deposit: Never`. Surprising at first, documented in the
+source.
