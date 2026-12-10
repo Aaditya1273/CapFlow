@@ -185,3 +185,9 @@ x402 purchase allowed; prompt-injected transfer denied (recipient list), and
 the same transfer forced past the MCP server's own check is refused by the
 on-chain script; escalation denied; budget denied; owner refills, freezes
 (payment denied), unfreezes.
+
+**21:45 — fresh-clone check.** `git clone` of the public repo into an empty
+directory: first commit is the cardano-init scaffold; `just build` and
+`just test` both exit 0 (Aiken, SDK unit tests, and the 14-step e2e on an
+ephemeral Yaci devnet). Preprod deployment is still pending a Blockfrost key
+and faucet funds.
