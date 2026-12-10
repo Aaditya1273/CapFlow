@@ -22,13 +22,17 @@ import { createBuilder, resolveNetwork } from "../src/node.js";
 import {
   type Account,
   ADMIN_URL,
-  chainNowMs,
   devnetReachable,
   fundedAccount,
   STORE_URL,
   waitForTx,
-  waitUntilChainTime,
+  waitUntilWallClock,
 } from "./devnet.js";
+
+// Validity bounds come from the wall clock, not the latest block's time: a
+// freshly started Yaci node lags wall-clock time while it catches up, and the
+// ledger checks validity against its current slot, which tracks the wall
+// clock. Using the tip time there gave an already-expired upper bound.
 
 const reachable = await devnetReachable();
 const WINDOW_MS = 60_000;
@@ -52,7 +56,13 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
   ): Promise<string> {
     const tx = built.tx as Awaited<ReturnType<Capflow["close"]>>["tx"];
     await tx.sign({ signers: signers.map((s) => s.wallet) });
-    await tx.submit();
+    try {
+      await tx.submit();
+    } catch (err) {
+      // Surface the ledger's own reason (Mesh wraps it in a TxPlanError).
+      const e = err as Error & { cause?: unknown; details?: unknown };
+      throw new Error(`${e.message}\ncause: ${String((e.cause as Error)?.message ?? e.cause)}\ndetails: ${JSON.stringify(e.details)}`);
+    }
     await waitForTx(provider, tx.txHash);
     return tx.txHash;
   }
@@ -162,7 +172,7 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
   }, 300_000);
 
   it("funds a stream and refills the wallet in one composed transaction", async () => {
-    const now = await chainNowMs();
+    const now = Date.now();
     const terms = {
       total: 1_000n,
       startTime: now - 300_000,
@@ -171,7 +181,7 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
     };
     await land(await cf.fundStream(owner.address, terms), owner);
     const [stream] = await cf.streams();
-    const refill = await cf.refill(stranger.address, stream, cf.streamDatum(terms), await chainNowMs());
+    const refill = await cf.refill(stranger.address, stream, cf.streamDatum(terms), Date.now());
     await land(refill, stranger);
     const view = await cf.view();
     expect(view.stablecoin).toBeGreaterThan(400n);
@@ -179,7 +189,7 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
   }, 180_000);
 
   it("agent pays an allow-listed payee within budget", async () => {
-    const built = await cf.pay(agent.address, { to: payee.address, amount: 30 }, await chainNowMs());
+    const built = await cf.pay(agent.address, { to: payee.address, amount: 30 }, Date.now());
     await land(built, agent);
     expect(await balance(payee.address, unit)).toBe(30n);
     expect((await cf.view()).budget.spent).toBe(30);
@@ -187,9 +197,9 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
 
   it("pay to a non-allow-listed address is rejected", async () => {
     const req = { to: stranger.address, amount: 10 };
-    const decision = await cf.check(req, await chainNowMs());
+    const decision = await cf.check(req, Date.now());
     expect(decision).toMatchObject({ denied: true, rule: "full_recipient_allow_list" });
-    await rejectedByScript(cf.pay(agent.address, req, await chainNowMs(), { force: true }), "non-allow-listed payee", {
+    await rejectedByScript(cf.pay(agent.address, req, Date.now(), { force: true }), "non-allow-listed payee", {
       expected: cf.scripts.recipients.hash,
       invoked: spenders(),
     });
@@ -197,8 +207,8 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
 
   it("escalation without owner is rejected", async () => {
     const req = { to: payee.address, amount: 60 };
-    expect(await cf.check(req, await chainNowMs())).toMatchObject({ denied: true, rule: "escalation" });
-    await rejectedByScript(cf.pay(agent.address, req, await chainNowMs(), { force: true }), "escalation without owner", {
+    expect(await cf.check(req, Date.now())).toMatchObject({ denied: true, rule: "escalation" });
+    await rejectedByScript(cf.pay(agent.address, req, Date.now(), { force: true }), "escalation without owner", {
       expected: cf.scripts.escalation.hash,
       invoked: spenders(),
     });
@@ -208,7 +218,7 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
     const built = await cf.pay(
       agent.address,
       { to: payee.address, amount: 60, ownerSigns: true },
-      await chainNowMs(),
+      Date.now(),
     );
     await land(built, agent, owner);
     expect((await cf.view()).budget.spent).toBe(90);
@@ -216,15 +226,15 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
 
   it("over-budget pay is rejected", async () => {
     const req = { to: payee.address, amount: 20 };
-    expect(await cf.check(req, await chainNowMs())).toMatchObject({ denied: true, rule: "budget_window" });
-    await rejectedByScript(cf.pay(agent.address, req, await chainNowMs(), { force: true }), "over budget", {
+    expect(await cf.check(req, Date.now())).toMatchObject({ denied: true, rule: "budget_window" });
+    await rejectedByScript(cf.pay(agent.address, req, Date.now(), { force: true }), "over budget", {
       expected: cf.scripts.budget.hash,
       invoked: spenders(),
     });
   }, 120_000);
 
   it("agent change output is rejected", async () => {
-    await rejectedByScript(cf.pay(agent.address, { to: payee.address, amount: 5 }, await chainNowMs(), {
+    await rejectedByScript(cf.pay(agent.address, { to: payee.address, amount: 5 }, Date.now(), {
         force: true,
         extraOutputs: [{ address: agent.address, value: { lovelace: 2_000_000n } }],
       }), "agent change output", {
@@ -247,7 +257,7 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
     const [stream] = await cf.streams();
     const terms = cf.streamDatum({ total: 1_000n, startTime: 0, endTime: 0, recoveryTime: 0 });
     const datum = { ...terms, ...decodeTerms(stream) };
-    await rejectedByScript(cf.refill(stranger.address, stream, datum, await chainNowMs(), { divertTo: stranger.address }), "diverted refill", {
+    await rejectedByScript(cf.refill(stranger.address, stream, datum, Date.now(), { divertTo: stranger.address }), "diverted refill", {
       expected: cf.scripts.gate.hash,
       invoked: [cf.scripts.gate.hash, cf.scripts.deposits.hash],
     });
@@ -257,15 +267,15 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
     const [stream] = await cf.streams();
     const terms = cf.streamDatum({ total: 1_000n, startTime: 0, endTime: 0, recoveryTime: 0 });
     const datum = { ...terms, ...decodeTerms(stream) };
-    await rejectedByScript(cf.refill(stranger.address, stream, datum, await chainNowMs(), { claimDelta: 50n }), "over-claim refill");
+    await rejectedByScript(cf.refill(stranger.address, stream, datum, Date.now(), { claimDelta: 50n }), "over-claim refill");
     // Rejected by the library vesting validator itself (its remainder rule).
   }, 120_000);
 
   it("the window rolls over and the budget is available again", async () => {
     const { windowStart } = (await cf.view()).budget;
     // Bounds start 30 s before now: wait until that lower bound is a window past the start.
-    await waitUntilChainTime(windowStart + WINDOW_MS + 31_000);
-    const built = await cf.pay(agent.address, { to: payee.address, amount: 20 }, await chainNowMs());
+    await waitUntilWallClock(windowStart + WINDOW_MS + 31_000);
+    const built = await cf.pay(agent.address, { to: payee.address, amount: 20 }, Date.now());
     await land(built, agent);
     const view = await cf.view();
     expect(view.budget.spent).toBe(20);
@@ -276,13 +286,13 @@ describe.skipIf(!reachable).sequential("CapFlow on a Yaci devnet", () => {
     await land(await cf.setFrozen(owner.address, true), owner);
     expect((await cf.view()).frozen).toBe(true);
     const req = { to: payee.address, amount: 5 };
-    expect(await cf.check(req, await chainNowMs())).toMatchObject({ denied: true, rule: "deny_all" });
-    await rejectedByScript(cf.pay(agent.address, req, await chainNowMs(), { force: true }), "pay while frozen", {
+    expect(await cf.check(req, Date.now())).toMatchObject({ denied: true, rule: "deny_all" });
+    await rejectedByScript(cf.pay(agent.address, req, Date.now(), { force: true }), "pay while frozen", {
       expected: cf.scripts.denyAll.hash,
       invoked: spenders(true),
     });
     await land(await cf.setFrozen(owner.address, false), owner);
-    await land(await cf.pay(agent.address, req, await chainNowMs()), agent);
+    await land(await cf.pay(agent.address, req, Date.now()), agent);
     expect((await cf.view()).budget.spent).toBe(25);
   }, 300_000);
 

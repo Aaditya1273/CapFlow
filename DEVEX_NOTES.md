@@ -128,3 +128,19 @@ freeze/unfreeze, close. About 150 s, of which 120 s is waiting for the
 1-minute budget window to roll over. Script failures surface from the
 builder as `EVALUATION_FAILED … Reward[i] failed`, which is enough to tell
 which delegated script refused, once you know withdrawals sort by credential.
+
+**20:45 — first `just test` run: agent payments "refused by the ledger" on a
+fresh devnet, but green on a devnet that had been up for a while.** Cause:
+we computed validity bounds from the latest block's time. Right after
+`yaci-devkit up`, the node is still catching up to wall-clock time, so the
+tip's time lags the slot the ledger validates against; `upper = tip + 30 s`
+was already in the past. Refills (lower bound only) were unaffected, which
+pointed at the upper bound. Fix: derive bounds from the wall clock. Mesh's
+`TxPlanError` ("the ledger refused the transaction … the provider does not
+find the transaction") hides the ledger's reason; we now print `err.cause`
+in the test helper. Surfacing the node's rejection text (e.g.
+`OutsideValidityIntervalUTxO`) in that error would have saved the
+investigation.
+
+**20:50 — Phase 3 gate: `just test` green on a clean ephemeral devnet** (41
+Aiken tests, 16 policy-mirror unit tests, 14 e2e steps; ~4 minutes).

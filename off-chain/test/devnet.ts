@@ -66,16 +66,7 @@ export async function waitForTx(provider: YaciProvider, txHash: string): Promise
   throw new Error(`tx ${txHash} not on-chain after 90 s`);
 }
 
-export async function chainNowMs(): Promise<number> {
-  const res = await fetch(`${STORE_URL}blocks/latest`);
-  const block = (await res.json()) as { time: number };
-  return block.time * 1000;
-}
-
-export async function waitUntilChainTime(targetMs: number): Promise<void> {
-  for (let i = 0; i < 400; i++) {
-    if ((await chainNowMs()) >= targetMs) return;
-    await sleep(1000);
-  }
-  throw new Error(`devnet clock did not reach ${targetMs}`);
+export async function waitUntilWallClock(targetMs: number): Promise<void> {
+  const wait = targetMs - Date.now();
+  if (wait > 0) await sleep(wait);
 }
