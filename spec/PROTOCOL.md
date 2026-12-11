@@ -140,8 +140,8 @@ and reset once per elapsed window, collecting several caps at once.
 |---|---|---|---|
 | A1 | Launch settings | owner | settings `Mint`; `current = {[agent], 1}` |
 | A2 | Publish reference scripts | owner | outputs carrying each script as `scriptRef` |
-| A3 | Create wallet | owner (admin) | wallet `Mint`; register + `Publish` each spender |
-| A4 | Fund stream | owner | register `refill_gate` (once); lock stablecoin at vesting address |
+| A3 | Create wallet | owner (admin) | wallet `Mint`; register + `Publish` each spender and the depositor; register `refill_gate` (once, so A4/A5 need no extra transaction) |
+| A4 | Fund stream | owner | lock stablecoin at the vesting address with `beneficiary = Script(refill_gate)` |
 | A5 | Refill | anyone | vesting `Claim` + `refill_gate` withdraw-0 + wallet `Deposit` (+ `asset_deposit_allow_list` withdraw-0) |
 | A6 | Agent pay | agent | wallet `Spend` + 5 withdraw-0s + settings reference input; finite validity `<= window`; payee output; continuation; fee paid from wallet lovelace |
 | A7 | Escalated pay | agent + owner | A6 with an owner signature |
@@ -156,8 +156,9 @@ and reset once per elapsed window, collecting several caps at once.
 Only `budget_window` and `lovelace_spending_period_limit` read time, both from
 the validity range, both require finite bounds. `budget_window` additionally
 caps the range length at `window`. Vesting reads `now` as the lower bound
-(library spec). Off-chain builders set `validFrom = now - 60 s`,
-`validUntil = now + 120 s` by default (clamped to `window`).
+(library spec). The SDK (`Capflow.bounds`) sets `lower = now - 30 s` rounded
+down to a whole second and `upper = lower + min(window, 150 s)`, further
+clamped so the range does not cross the end of the current ADA period.
 
 ## 8. Invariants
 
