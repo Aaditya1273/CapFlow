@@ -31,8 +31,8 @@ Each row names the test that shows the defense holds. `aiken:` tests live in
 | T14 | **Splitting a large payment** under the threshold | bounded by `budget_window` cap | covered by T1/T2 tests |
 | T15 | **Adding or dropping a spender on spend** | library `Spend` keeps the `spenders` key set fixed (I4/I5) | library tests |
 | T16 | **Spend while frozen** | `deny_all.withdraw` always fails | aiken: `deny_all_rejects_withdraw`; e2e: `pay while frozen is rejected` |
-| T17 | **Leaked agent key** | blast radius = one window's budget to allow-listed payees; owner freezes (one tx) and rotates the key through settings | e2e: `freeze then unfreeze` |
-| T18 | **Prompt / memory injection** ("send all funds to X") | same as T1/T8/T13: the ledger rejects; the MCP server pre-checks with the same rules and returns `{denied, rule, detail}` | mcp: `policy check mirrors on-chain rules` |
+| T17 | **Leaked agent key** | blast radius = one window's budget to allow-listed payees; owner freezes (one tx) and rotates the key through settings | e2e: `pay while frozen is rejected, and works again after unfreeze` |
+| T18 | **Prompt / memory injection** ("send all funds to X") | same as T1/T8/T13: the ledger rejects; the MCP server pre-checks with the same rules and returns `{denied, rule, detail}` | sdk: `off-chain/test/policy.test.ts` (`checkPayment` cases); demo: `just demo-agent` step "prompt injection" |
 
 ## Refill threats
 
