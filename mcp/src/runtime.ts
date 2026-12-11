@@ -20,6 +20,7 @@ import {
   resolveNetwork,
   walletFrom,
 } from "@capflow/sdk/node";
+import { KoiosProvider } from "@meshsdk/core";
 import type { ClientCardanoSigner } from "@x402/cardano";
 import { ExactCardanoScheme } from "@x402/cardano/exact/client";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
@@ -194,6 +195,9 @@ export async function createAgent(): Promise<Agent> {
       return { status: res.status, body, payment };
     },
     async history(limit = 20) {
+      if (provider instanceof KoiosProvider) {
+        throw new Error("history needs a Blockfrost-compatible provider (BLOCKFROST_PROJECT_ID or a devnet INDEXER_URL)");
+      }
       const rows = (await (provider as { get(p: string): Promise<unknown> }).get(
         `addresses/${cf.scripts.walletAddress}/transactions?order=desc&count=${limit}`,
       )) as { tx_hash: string; block_time?: number }[];
@@ -208,6 +212,5 @@ export function toDenial(err: unknown): Record<string, unknown> {
   const cause = (err as { cause?: unknown })?.cause;
   if (cause instanceof PolicyDenied) return { ...cause.denial };
   const message = err instanceof Error ? err.message : String(err);
-  const nested = /(\w+): (.*)/.exec(message);
-  return { denied: true, rule: "chain", detail: nested ? message : message };
+  return { denied: true, rule: "chain", detail: message };
 }
