@@ -33,8 +33,13 @@ export function loadEnvFiles(files = ["../.env.local", "../.env", ".env.local", 
 
 export function networkName(): Network {
   const n = (process.env.CARDANO_NETWORK ?? "preprod").trim() as Network;
-  if (!["preview", "preprod", "mainnet"].includes(n)) {
-    throw new Error(`CARDANO_NETWORK must be preview, preprod or mainnet (got ${n})`);
+  if (n === "mainnet") {
+    // Every builder in this repo derives addresses with network id 0, and the
+    // library contracts are pre-audit.
+    throw new Error("CARDANO_NETWORK=mainnet is not supported: CapFlow runs on preprod/preview only");
+  }
+  if (!["preview", "preprod"].includes(n)) {
+    throw new Error(`CARDANO_NETWORK must be preview or preprod (got ${n})`);
   }
   return n;
 }
@@ -54,7 +59,7 @@ export function createProvider(): ChainProvider {
   const koios = (process.env.KOIOS_URL ?? "").trim();
   if (koios) {
     const net = networkName();
-    return new KoiosProvider(net === "mainnet" ? "api" : net === "preprod" ? "preprod" : "preview");
+    return new KoiosProvider(net === "preprod" ? "preprod" : "preview");
   }
   throw new Error(
     "No chain provider: set BLOCKFROST_PROJECT_ID or KOIOS_URL (preprod), or INDEXER_URL (local devnet).",
