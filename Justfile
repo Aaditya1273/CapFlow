@@ -33,6 +33,9 @@ test-integration:
     @echo '{{BOLD + CYAN}}▶ devnet · integration test · Yaci DevKit{{NORMAL}}'
     @just -f devnet/Justfile test
 
+# Alias: the full devnet end-to-end (ephemeral Yaci devnet, SDK e2e suite, teardown).
+e2e: build-on-chain test-integration
+
 # --- Deployment ---
 # Generate owner / agent / payee keys into the gitignored .env.local (prints addresses only).
 keys:
