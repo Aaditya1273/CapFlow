@@ -114,6 +114,9 @@ just deploy-devnet           # same steps on the devnet (deployments/devnet.json
 just demo-agent
 ```
 
+`just e2e` runs the 14-step devnet suite on its own against a throwaway devnet
+(the same thing `just test` does after the Aiken and SDK unit tests).
+
 ### Using the agent tools
 
 `just mcp` starts the MCP server on stdio. Tools: `wallet_status`,
