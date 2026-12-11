@@ -5,7 +5,20 @@
  */
 import { upstream } from "@/lib/server-env";
 
+/**
+ * The browser needs reads and transaction submission only. Everything else is
+ * refused so a hosted dashboard cannot be used to spend the provider key on
+ * arbitrary requests.
+ */
+function allowed(method: string, path: string[]): boolean {
+  if (method === "GET") return true;
+  return method === "POST" && path.join("/") === "tx/submit";
+}
+
 async function forward(req: Request, path: string[]): Promise<Response> {
+  if (!allowed(req.method, path)) {
+    return Response.json({ error: "only GET and POST tx/submit pass through this proxy" }, { status: 405 });
+  }
   const search = new URL(req.url).search;
   let target;
   try {
