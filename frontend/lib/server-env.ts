@@ -18,8 +18,9 @@ export function upstream(path: string): { url: string; headers: Record<string, s
   if (indexerUrl) return { url: `${indexerUrl}/${path}`, headers: {} };
   const key = (process.env.BLOCKFROST_PROJECT_ID ?? "").trim();
   if (!key) throw new Error("BLOCKFROST_PROJECT_ID is not set (see .env.example)");
+  const base = (process.env.BLOCKFROST_URL ?? "").trim().replace(/\/$/, "") || "https://cardano-preprod.blockfrost.io/api/v0";
   return {
-    url: `https://cardano-preprod.blockfrost.io/api/v0/${path}`,
-    headers: { project_id: key },
+    url: `${base}/${path}`,
+    headers: { project_id: key, "dmtr-api-key": key },
   };
 }

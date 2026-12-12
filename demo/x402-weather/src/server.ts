@@ -54,7 +54,7 @@ const provider = devnet
   ? { blockfrost: { baseUrl: process.env.INDEXER_URL!.replace(/\/$/, "") }, requestTimeoutMs: 30_000 }
   : {
       blockfrost: {
-        baseUrl: "https://cardano-preprod.blockfrost.io/api/v0",
+        baseUrl: (process.env.BLOCKFROST_URL ?? "").trim().replace(/\/$/, "") || "https://cardano-preprod.blockfrost.io/api/v0",
         projectId: process.env.BLOCKFROST_PROJECT_ID,
       },
       requestTimeoutMs: 30_000,

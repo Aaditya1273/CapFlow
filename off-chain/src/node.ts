@@ -5,6 +5,7 @@
  *
  * Connection, by precedence (the cardano-init `.env` seam first):
  *   - INDEXER_URL set: a local Yaci devnet (YACI_ADMIN_URL enables its faucet);
+ *   - BLOCKFROST_URL set: that Blockfrost-compatible host, keyed by BLOCKFROST_PROJECT_ID;
  *   - BLOCKFROST_PROJECT_ID set: Blockfrost for CARDANO_NETWORK;
  *   - KOIOS_URL set: Koios.
  */
@@ -55,6 +56,19 @@ export function createProvider(): ChainProvider {
     return admin ? new YaciProvider(indexer, admin) : new YaciProvider(indexer);
   }
   const blockfrost = (process.env.BLOCKFROST_PROJECT_ID ?? "").trim();
+  const blockfrostUrl = (process.env.BLOCKFROST_URL ?? "").trim().replace(/\/$/, "");
+  if (blockfrostUrl) {
+    // A Blockfrost-compatible host (e.g. a Demeter port). Mesh's URL form sends
+    // no auth header, so attach the key under both names such hosts accept.
+    const p = new BlockfrostProvider(blockfrostUrl);
+    if (blockfrost) {
+      const headers = (p as unknown as { _axiosInstance: { defaults: { headers: { common: Record<string, string> } } } })
+        ._axiosInstance.defaults.headers.common;
+      headers.project_id = blockfrost;
+      headers["dmtr-api-key"] = blockfrost;
+    }
+    return p;
+  }
   if (blockfrost) return new BlockfrostProvider(blockfrost);
   const koios = (process.env.KOIOS_URL ?? "").trim();
   if (koios) {

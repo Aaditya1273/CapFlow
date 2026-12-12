@@ -95,7 +95,8 @@ the rest still runs.
 
 ```bash
 cp .env.example .env.local   # .env.local is git-ignored; the root .env is cardano-init's committed seam
-# set BLOCKFROST_PROJECT_ID=preprod…  (https://blockfrost.io, free tier)
+# set BLOCKFROST_PROJECT_ID (a blockfrost.io key, or any Blockfrost-compatible host's key
+# with its base URL in BLOCKFROST_URL, e.g. a Demeter "Blockfrost API" preprod port)
 just keys                    # creates owner / agent / payee keys in .env.local, prints their addresses
 # send ~400 tADA to the owner address from https://docs.cardano.org/cardano-testnets/tools/faucet
 just deploy-preprod          # test stablecoin, settings, reference scripts, wallet, stream, refill, one payment
@@ -104,7 +105,7 @@ just demo-agent              # the pitch sequence, unattended: prints ALLOW / DE
 ```
 
 `KOIOS_URL` can replace `BLOCKFROST_PROJECT_ID` for the SDK, deploy script and
-MCP server; the frontend proxy and the x402 facilitator need Blockfrost.
+MCP server; the frontend proxy and the x402 facilitator need a Blockfrost-compatible API.
 
 ### Local devnet instead of preprod
 
