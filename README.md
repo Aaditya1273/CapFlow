@@ -2,6 +2,14 @@
 
 **Capped, streaming budgets for AI agents — enforced on-chain.**
 
+> **Judges:** [JUDGES.md](JUDGES.md) maps every claim to the file, the test and a command that verifies it. Live dashboard: https://capflow.zen-web.workers.dev · Machine-readable index: [llms.txt](llms.txt)
+
+**The problem.** An AI agent that holds a wallet key can be talked into spending
+it. OWASP's Top 10 for LLM applications lists prompt injection (LLM01) and
+excessive agency (LLM06); a spending limit that lives in the agent's own
+software is exactly what those attacks bypass. The limit has to live somewhere
+the agent cannot edit.
+
 CapFlow is a bank card for AI agents on Cardano. An owner creates a smart
 wallet for an agent and attaches spending policy: a budget per time window, a
 payee allow-list, stablecoin only, and a threshold above which the owner must

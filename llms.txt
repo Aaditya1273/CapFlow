@@ -1,0 +1,41 @@
+# CapFlow
+
+> Capped, streaming budgets for AI agents, enforced by the Cardano ledger. An owner gives an agent a ContractsLibrary smart wallet with an on-chain spending policy (budget per time window, payee allow-list, stablecoin only, owner co-sign above a threshold, one-transaction freeze, vesting-stream refills). The agent spends through an MCP server, including x402 (HTTP 402) endpoints. If the agent is prompt-injected or its key leaks, the ledger refuses every transaction outside the policy.
+
+Built for the Cardano DevX Hackathon (10–13 Dec 2026) on the cardano-init scaffold and ContractsLibrary v0.2.0. Team OnePiece. Network: Cardano preprod. Live dashboard: https://capflow.zen-web.workers.dev
+
+## Start here
+
+- [For judges: claim-to-code matrix and verify commands](JUDGES.md): every claim, the file and symbol behind it, and a command that checks it.
+- [README](README.md): architecture, quickstart, deployments with explorer links, how ContractsLibrary and cardano-init are used, security, prior art.
+- [Submission note](docs/SUBMISSION.md): what is deployed, how to verify from a fresh clone.
+
+## Specification
+
+- [Protocol spec](spec/PROTOCOL.md): roles, parameters, state model, the four CapFlow scripts (budget_window, escalation, deny_all, refill_gate), action set, invariants.
+- [Threat model](spec/THREAT_MODEL.md): 18 agent-side threats, 7 refill threats, each mapped to the test that shows the defense holds.
+- [Library notes](spec/LIBRARY_NOTES.md): ContractsLibrary facts CapFlow relies on.
+
+## Code
+
+- [Aiken validators](on-chain/validators/): budget_window.ak, escalation.ak, deny_all.ak, refill_gate.ak.
+- [Aiken logic and tests](on-chain/lib/capflow/): budget.ak, escalation.ak, refill.ak and their *.test.ak (41 tests, including property tests).
+- [Off-chain SDK (MeshJS)](off-chain/src/): capflow.ts (transaction builders), policy.ts (checkPayment, the off-chain mirror of the on-chain rules), blueprint.ts (reads blueprint/plutus.json).
+- [Devnet end-to-end tests](off-chain/test/capflow.e2e.test.ts): 14 steps on a Yaci devnet; each rejection asserts which script refused.
+- [MCP server](mcp/src/server.ts): tools wallet_status, policy_get, pay, pay_x402, history. [Demo agent](mcp/src/demo-agent.ts) drives the full ALLOW / DENY script.
+- [x402 demo endpoint](demo/x402-weather/src/server.ts): an HTTP 402 weather API paid from the wallet.
+- [Owner dashboard (Next.js, Cloudflare Workers)](frontend/): reads preprod through a server-side proxy so the Blockfrost key never reaches the browser.
+- [Preprod deployment record](deployments/preprod.json): every script hash, address and transaction id.
+
+## Commands
+
+- `just build`: Aiken validators to blueprint/plutus.json to SDK.
+- `just test`: Aiken tests, SDK unit tests, devnet e2e.
+- `just demo-agent`: the scripted agent against the preprod wallet.
+- `just deploy-cloudflare`: build and deploy the dashboard.
+
+## Optional
+
+- [Pitch deck and demo script](docs/pitch/)
+- [Upstream issues drafted for cardano-init and ContractsLibrary](docs/upstream-issues.md)
+- [AGENTS.md](AGENTS.md): the cardano-init golden rules this repo keeps.
