@@ -38,3 +38,7 @@ deployments/devnet.json
 # Next.js build output
 .next/
 *.tsbuildinfo
+
+# Cloudflare build output
+frontend/.open-next
+frontend/.wrangler

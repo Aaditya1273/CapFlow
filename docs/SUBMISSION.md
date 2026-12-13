@@ -5,6 +5,7 @@
 | Project | CapFlow — capped, streaming budgets for AI agents, enforced on-chain |
 | Repository | https://github.com/Aaditya1273/CapFlow |
 | Submission tag | `submission` (the commit this tag points at is the frozen state) |
+| Live dashboard | https://capflow.zen-web.workers.dev |
 | Network | Cardano preprod |
 | Built on | [`cardano-init`](https://github.com/input-output-hk/cardano-init) scaffold (first commit, untouched) and [ContractsLibrary](https://github.com/input-output-hk/contracts-library) v0.2.0 |
 

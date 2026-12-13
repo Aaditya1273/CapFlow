@@ -71,6 +71,13 @@ weather: _install-agent
 demo-agent: _install-agent
     cd mcp && npx tsx src/demo-agent.ts
 
+# Build the dashboard for Cloudflare Workers and deploy it (needs `npx wrangler login`;
+# then `wrangler secret put` BLOCKFROST_URL and BLOCKFROST_PROJECT_ID once).
+deploy-cloudflare:
+    @just -f off-chain/Justfile build
+    @cd frontend && if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+    cd frontend && sh scripts/cloudflare-build.sh && npx wrangler deploy
+
 # --- Frontend ---
 # Owner dashboard on http://localhost:3000 (preprod via BLOCKFROST_PROJECT_ID, or the devnet when INDEXER_URL is set).
 frontend:

@@ -7,8 +7,12 @@ import { existsSync } from "node:fs";
 
 import { config as loadDotenv } from "dotenv";
 
-for (const f of ["../.env.local", "../.env", ".env.local"]) {
-  if (existsSync(f)) loadDotenv({ path: f, override: false });
+try {
+  for (const f of ["../.env.local", "../.env", ".env.local"]) {
+    if (existsSync(/* turbopackIgnore: true */ f)) loadDotenv({ path: f, override: false });
+  }
+} catch {
+  // No file system (hosted worker): the vars come from the platform.
 }
 
 export const indexerUrl = (process.env.INDEXER_URL ?? "").trim().replace(/\/$/, "");

@@ -73,6 +73,10 @@ test for each: [`spec/THREAT_MODEL.md`](spec/THREAT_MODEL.md).
 
 ## Deployments (preprod)
 
+Live owner dashboard: **https://capflow.zen-web.workers.dev** (Cloudflare Workers,
+`just deploy-cloudflare`; reads preprod through the server-side proxy, connect a
+CIP-30 wallet on preprod to act as the owner).
+
 Deployed 13 Dec 2026 from [`deployments/preprod.json`](deployments/preprod.json) (the file every component reads). Test stablecoin `tUSDM`: policy `05f1cf76eb9e6902572fa7f0a8c2684c859c8bc1f3666373ebec482c`. Budget 10 tUSDM per 1 h, escalation above 5 tUSDM, ADA cap 40 ADA per 24 h.
 
 | Script | Hash | Address |
