@@ -17,9 +17,11 @@ Built for the Cardano DevX Hackathon (10–13 Dec 2026) on
 
 ## Team
 
+**OnePiece**
+
 | Name | GitHub |
 |---|---|
-| _to be filled in by the team_ | [@Aaditya1273](https://github.com/Aaditya1273) |
+| Aaditya | [@Aaditya1273](https://github.com/Aaditya1273) |
 
 ## Architecture
 

@@ -3,6 +3,7 @@
 | | |
 |---|---|
 | Project | CapFlow — capped, streaming budgets for AI agents, enforced on-chain |
+| Team | OnePiece |
 | Repository | https://github.com/Aaditya1273/CapFlow |
 | Submission tag | `submission` (the commit this tag points at is the frozen state) |
 | Live dashboard | https://capflow.zen-web.workers.dev |
