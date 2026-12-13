@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useWallet } from "@/lib/wallet";
 
 const NAV = [
-  { href: "/", label: "Dashboard" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/create", label: "Create wallet" },
   { href: "/fund", label: "Fund stream" },
 ];

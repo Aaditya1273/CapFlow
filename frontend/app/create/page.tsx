@@ -96,7 +96,7 @@ export default function CreateWallet() {
         progress: (step, detail) => setProgress({ step, detail }),
       });
       saveLocal(done);
-      router.push("/");
+      router.push("/dashboard");
     } catch (err) {
       setError(`${(err as Error).message} Your progress is saved; press Create wallet again to continue.`);
       const unfinished = loadLocal().find((r) => !r.txs.wallet);

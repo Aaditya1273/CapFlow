@@ -36,7 +36,7 @@ Preprod demo (needs a Blockfrost-compatible key, see `.env.example`):
 ```bash
 cp .env.example .env.local      # fill BLOCKFROST_URL / BLOCKFROST_PROJECT_ID
 just demo-agent                 # prints ALLOW / DENY per step against the deployed wallet
-just frontend                   # owner dashboard on http://localhost:3000
+just frontend                   # landing page on http://localhost:3000, dashboard at /dashboard
 ```
 
 ## Materials

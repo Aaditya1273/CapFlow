@@ -142,7 +142,7 @@ cp .env.example .env.local   # .env.local is git-ignored; the root .env is carda
 just keys                    # creates owner / agent / payee keys in .env.local, prints their addresses
 # send ~400 tADA to the owner address from https://docs.cardano.org/cardano-testnets/tools/faucet
 just deploy-preprod          # test stablecoin, settings, reference scripts, wallet, stream, refill, one payment
-just frontend                # owner dashboard on http://localhost:3000 (connect a CIP-30 wallet on preprod)
+just frontend                # landing page on http://localhost:3000, dashboard at /dashboard (connect a CIP-30 wallet on preprod)
 just demo-agent              # the pitch sequence, unattended: prints ALLOW / DENY per step
 ```
 

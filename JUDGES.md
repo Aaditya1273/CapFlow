@@ -60,7 +60,7 @@ blocks the agent; unfreeze restores it.
 
 ### 3.3 Browser
 
-Open https://capflow.zen-web.workers.dev. The wallet, budget window, allow-list and stream are
+Open https://capflow.zen-web.workers.dev (landing page) and https://capflow.zen-web.workers.dev/dashboard. The wallet, budget window, allow-list and stream are
 read live from preprod. Owner actions (freeze, refill, create) need a CIP-30 wallet on preprod.
 
 ## 4. What is partial, in our own words
