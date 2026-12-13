@@ -73,8 +73,36 @@ test for each: [`spec/THREAT_MODEL.md`](spec/THREAT_MODEL.md).
 
 ## Deployments (preprod)
 
-_Pending: `just deploy-preprod` writes every hash, address and transaction to
-[`deployments/preprod.json`](deployments/) and this section is filled from it._
+Deployed 13 Dec 2026 from [`deployments/preprod.json`](deployments/preprod.json) (the file every component reads). Test stablecoin `tUSDM`: policy `05f1cf76eb9e6902572fa7f0a8c2684c859c8bc1f3666373ebec482c`. Budget 10 tUSDM per 1 h, escalation above 5 tUSDM, ADA cap 40 ADA per 24 h.
+
+| Script | Hash | Address |
+|---|---|---|
+| Wallet (`smart_wallet`, library) | `4fcdab43a683bd239db31e8f99f5c66dcbfb0b6b2de143c8427f5822` | [`addr_test1wp8u…52nclc`](https://preprod.cardanoscan.io/address/addr_test1wp8um26r56pm6guakv0glx04cekuh7ctdvk7zs7ggfl4sgs52nclc) |
+| Settings (library) | `1fbe43a524424e4b101e0f9a5af744a8e66f7edb4e5d712161f1c84c` |  |
+| `budget_window` (CapFlow) | `f3fea266f59f3dcb0cd9e006965de9501853c7eabaeb5eafe62670d0` |  |
+| `escalation` (CapFlow) | `61dc66d359d6828ae47860ee2acc7c37d30c08c125961a7d6966dd34` |  |
+| `deny_all` (CapFlow) | `46360d4e779eb92ced2178b3749eafc49ae23992dbf1227790c22b20` |  |
+| `refill_gate` (CapFlow) | `ea723f5fbad29b06442d41eb8a8ddf39f84ff9dd4fe7e38d2ae35cef` |  |
+| `full_recipient_allow_list` (library) | `665a326f3f538762a8682d37c5fe28fd2b3c7039a2ac47e2fb11842e` |  |
+| `asset_allow_list` (library) | `f70c9a77701aeb4acb0f7c1c987974799bdcf8e535bf1d1928819417` |  |
+| `lovelace_spending_period_limit` (library) | `e4ef898defd339dcfe10cb6dfa91a5c42c47cd663bfc36fb77d15db1` |  |
+| `asset_deposit_allow_list` (library) | `09a242f090b56e3ec2b3233f3afd3ad6ad004e25cfb7cb41c3968bce` |  |
+| `linear_vesting` (library) | `22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1` | [`addr_test1wq3d…0mmkaq`](https://preprod.cardanoscan.io/address/addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq) |
+
+Reference scripts sit at [`addr_test1wprr…luwucs`](https://preprod.cardanoscan.io/address/addr_test1wprrvr2ww70tjt8dy9utxay74lzf4c3ejtdlzgnhjrpzkgqluwucs). Owner [`addr_test1qp24…c2kct3`](https://preprod.cardanoscan.io/address/addr_test1qp245tk08rt4c5wums6f095smk5d5fygce8vtnzsdajl2tsmp4t6a44w43vz2qvv9ypaq5a2q4xm7d6e534eghllhhrqc2kct3), agent [`addr_test1qr7z…yu0w5h`](https://preprod.cardanoscan.io/address/addr_test1qr7zn0plcmexjp97rrr2putf24ehy7hl20map88xpefwcytvyveucrafmu37tf5pdgsfuqu5pymken9c3rmyed895ceqyu0w5h), demo payee [`addr_test1qpat…782236`](https://preprod.cardanoscan.io/address/addr_test1qpatpuxahu6ts003yu5q6vk66j4arel0amtqa0psdhvet25qcrgw30r7jzrv4z0dn6rxgl6s60epklv3l4z45qzh0grs782236).
+
+| Step | Transaction |
+|---|---|
+| Mint test stablecoin | [`a23a436c…`](https://preprod.cardanoscan.io/transaction/a23a436c911b78b0dd38f6405119ef41bfd554d3819cc16f8c5ea71c9447afca) |
+| Seed UTxOs | [`783d7986…`](https://preprod.cardanoscan.io/transaction/783d798655b860039a94068089556ff0886149b04cacb18cc42f7976351c486f) |
+| A1 Launch settings | [`e61fd80c…`](https://preprod.cardanoscan.io/transaction/e61fd80ccba93a830e91f0b86d0d2581067bee3ef12d5c84d0c3c45396428e10) |
+| A2 Reference scripts (wallet, budget, escalation) | [`75e187d8…`](https://preprod.cardanoscan.io/transaction/75e187d87952e4c3d36f179e3256ea262255a63cff3282b734a5c6c44e4b346c) |
+| A2 Reference scripts (library spenders, depositor) | [`c4b38215…`](https://preprod.cardanoscan.io/transaction/c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9) |
+| A2 Reference scripts (deny_all, refill_gate, vesting) | [`e864ebad…`](https://preprod.cardanoscan.io/transaction/e864ebadb1e547a7f64971d765b99f9758b728245c3827465f2d17e4a5428e00) |
+| A3 Create wallet | [`c856694e…`](https://preprod.cardanoscan.io/transaction/c856694ea1a5bf1efc50557f8c25b908ba6ba7107eebb4f79dafd2987d882613) |
+| A4 Fund refill stream | [`4702bc30…`](https://preprod.cardanoscan.io/transaction/4702bc301f331233c4d9c1c695193fbb4cd7167af04257218617ff3a332785f9) |
+| A5 Refill through `refill_gate` | [`2d809bd5…`](https://preprod.cardanoscan.io/transaction/2d809bd59d6288d512a4175509bcfcf1843ecee1d399e2decffc04d7654976b3) |
+| A6 Agent payment (1 tUSDM) | [`19a73dc7…`](https://preprod.cardanoscan.io/transaction/19a73dc726241863a5e50a18ba163069b4dd1ad3b9c1f2279cd2e6ba50d57f22) |
 
 ## Quickstart
 

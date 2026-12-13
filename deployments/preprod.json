@@ -1,0 +1,124 @@
+{
+  "network": "preprod",
+  "txs": {
+    "stablecoin": "a23a436c911b78b0dd38f6405119ef41bfd554d3819cc16f8c5ea71c9447afca",
+    "split": "783d798655b860039a94068089556ff0886149b04cacb18cc42f7976351c486f",
+    "settings": "e61fd80ccba93a830e91f0b86d0d2581067bee3ef12d5c84d0c3c45396428e10",
+    "refs0": "75e187d87952e4c3d36f179e3256ea262255a63cff3282b734a5c6c44e4b346c",
+    "refs1": "c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9",
+    "refs2": "e864ebadb1e547a7f64971d765b99f9758b728245c3827465f2d17e4a5428e00",
+    "wallet": "c856694ea1a5bf1efc50557f8c25b908ba6ba7107eebb4f79dafd2987d882613",
+    "stream": "4702bc301f331233c4d9c1c695193fbb4cd7167af04257218617ff3a332785f9",
+    "refill": "2d809bd59d6288d512a4175509bcfcf1843ecee1d399e2decffc04d7654976b3",
+    "pay": "19a73dc726241863a5e50a18ba163069b4dd1ad3b9c1f2279cd2e6ba50d57f22"
+  },
+  "stablecoin": {
+    "policy": "05f1cf76eb9e6902572fa7f0a8c2684c859c8bc1f3666373ebec482c",
+    "name": "745553444d",
+    "ticker": "tUSDM"
+  },
+  "config": {
+    "networkId": 0,
+    "owner": "555a2ecf38d75c51dcdc34979690dda8da2488c64ec5cc506f65f52e",
+    "agent": "fc29bc3fc6f26904be18c6a0f1695573727aff53f7d09ce60e52ec11",
+    "settingsSeed": {
+      "outputIndex": 0,
+      "txHash": "783d798655b860039a94068089556ff0886149b04cacb18cc42f7976351c486f"
+    },
+    "walletSeed": {
+      "outputIndex": 1,
+      "txHash": "783d798655b860039a94068089556ff0886149b04cacb18cc42f7976351c486f"
+    },
+    "applyDelayMs": 600000,
+    "stablecoin": {
+      "policy": "05f1cf76eb9e6902572fa7f0a8c2684c859c8bc1f3666373ebec482c",
+      "name": "745553444d"
+    },
+    "budget": {
+      "windowMs": 3600000,
+      "cap": 10000000
+    },
+    "escalation": {
+      "threshold": 5000000,
+      "owners": [
+        "555a2ecf38d75c51dcdc34979690dda8da2488c64ec5cc506f65f52e"
+      ]
+    },
+    "payees": [
+      "addr_test1qpatpuxahu6ts003yu5q6vk66j4arel0amtqa0psdhvet25qcrgw30r7jzrv4z0dn6rxgl6s60epklv3l4z45qzh0grs782236"
+    ],
+    "ada": {
+      "intervalMs": 86400000,
+      "maxSpend": 40000000
+    }
+  },
+  "refs": {
+    "wallet": {
+      "outputIndex": 0,
+      "txHash": "75e187d87952e4c3d36f179e3256ea262255a63cff3282b734a5c6c44e4b346c"
+    },
+    "budget": {
+      "outputIndex": 1,
+      "txHash": "75e187d87952e4c3d36f179e3256ea262255a63cff3282b734a5c6c44e4b346c"
+    },
+    "escalation": {
+      "outputIndex": 2,
+      "txHash": "75e187d87952e4c3d36f179e3256ea262255a63cff3282b734a5c6c44e4b346c"
+    },
+    "recipients": {
+      "outputIndex": 0,
+      "txHash": "c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9"
+    },
+    "assets": {
+      "outputIndex": 1,
+      "txHash": "c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9"
+    },
+    "ada": {
+      "outputIndex": 2,
+      "txHash": "c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9"
+    },
+    "deposits": {
+      "outputIndex": 3,
+      "txHash": "c4b38215a78d7fa57bbaac9fabe8d626b7f286d9a1c72bf1bd882e997a9ffaa9"
+    },
+    "denyAll": {
+      "outputIndex": 0,
+      "txHash": "e864ebadb1e547a7f64971d765b99f9758b728245c3827465f2d17e4a5428e00"
+    },
+    "gate": {
+      "outputIndex": 1,
+      "txHash": "e864ebadb1e547a7f64971d765b99f9758b728245c3827465f2d17e4a5428e00"
+    },
+    "vesting": {
+      "outputIndex": 2,
+      "txHash": "e864ebadb1e547a7f64971d765b99f9758b728245c3827465f2d17e4a5428e00"
+    }
+  },
+  "stream": {
+    "total": "1000000000",
+    "startTime": 1796899069552,
+    "endTime": 1799491069552,
+    "recoveryTime": 1800355069552
+  },
+  "addresses": {
+    "owner": "addr_test1qp245tk08rt4c5wums6f095smk5d5fygce8vtnzsdajl2tsmp4t6a44w43vz2qvv9ypaq5a2q4xm7d6e534eghllhhrqc2kct3",
+    "agent": "addr_test1qr7zn0plcmexjp97rrr2putf24ehy7hl20map88xpefwcytvyveucrafmu37tf5pdgsfuqu5pymken9c3rmyed895ceqyu0w5h",
+    "payee": "addr_test1qpatpuxahu6ts003yu5q6vk66j4arel0amtqa0psdhvet25qcrgw30r7jzrv4z0dn6rxgl6s60epklv3l4z45qzh0grs782236",
+    "wallet": "addr_test1wp8um26r56pm6guakv0glx04cekuh7ctdvk7zs7ggfl4sgs52nclc",
+    "referenceScripts": "addr_test1wprrvr2ww70tjt8dy9utxay74lzf4c3ejtdlzgnhjrpzkgqluwucs",
+    "vesting": "addr_test1wq3dukum8kmu960hemu584wg5mnxwxf3zsege9nkya4ghvg0mmkaq"
+  },
+  "scriptHashes": {
+    "settings": "1fbe43a524424e4b101e0f9a5af744a8e66f7edb4e5d712161f1c84c",
+    "wallet": "4fcdab43a683bd239db31e8f99f5c66dcbfb0b6b2de143c8427f5822",
+    "budget": "f3fea266f59f3dcb0cd9e006965de9501853c7eabaeb5eafe62670d0",
+    "escalation": "61dc66d359d6828ae47860ee2acc7c37d30c08c125961a7d6966dd34",
+    "recipients": "665a326f3f538762a8682d37c5fe28fd2b3c7039a2ac47e2fb11842e",
+    "assets": "f70c9a77701aeb4acb0f7c1c987974799bdcf8e535bf1d1928819417",
+    "ada": "e4ef898defd339dcfe10cb6dfa91a5c42c47cd663bfc36fb77d15db1",
+    "deposits": "09a242f090b56e3ec2b3233f3afd3ad6ad004e25cfb7cb41c3968bce",
+    "denyAll": "46360d4e779eb92ced2178b3749eafc49ae23992dbf1227790c22b20",
+    "gate": "ea723f5fbad29b06442d41eb8a8ddf39f84ff9dd4fe7e38d2ae35cef",
+    "vesting": "22de5b9b3db7c2e9f7cef943d5c8a6e667193114328c9676276a8bb1"
+  }
+}
