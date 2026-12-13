@@ -1,38 +1,75 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #eef1f4;
-  --color-surface: #ffffff;
-  --color-ink: #1b2430;
-  --color-muted: #5b6675;
-  --color-line: #cfd6de;
+  --color-paper: #eef1f6;
+  --color-surface: rgba(255, 255, 255, 0.62);
+  --color-ink: #141b26;
+  --color-muted: #566171;
+  --color-line: rgba(20, 27, 38, 0.1);
   --color-allow: #2952cc;
-  --color-allow-soft: #d9e1f7;
+  --color-allow-soft: rgba(41, 82, 204, 0.12);
   --color-stream: #0f8b7e;
   --color-stop: #b3261e;
-  --color-stop-soft: #f6dcd9;
+  --color-stop-soft: rgba(179, 38, 30, 0.12);
   --font-sans: var(--font-atkinson), system-ui, sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #141a22;
-    --color-surface: #1c2430;
-    --color-ink: #e6ebf1;
+    --color-paper: #0b1018;
+    --color-surface: rgba(28, 36, 48, 0.55);
+    --color-ink: #e9eef5;
     --color-muted: #9aa6b5;
-    --color-line: #2e3947;
-    --color-allow: #7d9cf2;
-    --color-allow-soft: #26324f;
+    --color-line: rgba(233, 238, 245, 0.1);
+    --color-allow: #8cabff;
+    --color-allow-soft: rgba(140, 171, 255, 0.16);
     --color-stream: #4cc2b4;
     --color-stop: #f08a80;
-    --color-stop-soft: #3d2423;
+    --color-stop-soft: rgba(240, 138, 128, 0.16);
   }
 }
 
+/* Aurora backdrop: fixed, soft, behind everything. */
 body {
-  background: var(--color-paper);
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(60rem 40rem at 10% -10%, rgba(41, 82, 204, 0.22), transparent 60%),
+    radial-gradient(50rem 36rem at 95% 0%, rgba(15, 139, 126, 0.2), transparent 60%),
+    radial-gradient(44rem 36rem at 50% 110%, rgba(140, 171, 255, 0.16), transparent 60%);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-feature-settings: "tnum" 1;
+}
+
+/* Glass: every surface blurs what is behind it. */
+.bg-surface {
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px -16px rgba(20, 27, 38, 0.25);
+}
+
+.border-line {
+  border-color: var(--color-line);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.02em;
+}
+
+/* Lift on hover for interactive glass. */
+button.bg-surface:not(:disabled) {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+button.bg-surface:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 16px 36px -14px rgba(41, 82, 204, 0.35);
 }
 
 :focus-visible {

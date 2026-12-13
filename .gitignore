@@ -42,3 +42,6 @@ deployments/devnet.json
 # Cloudflare build output
 frontend/.open-next
 frontend/.wrangler
+
+# Local research material, not part of the project
+reseach_for_project/
